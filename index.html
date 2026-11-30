@@ -932,6 +932,25 @@
   .nav-links a.nav-cta:nth-of-type(3):hover{ background:#ffe44d; box-shadow:0 0 28px rgba(255,215,0,.5); transform:translateY(-1px); }
   .explore-cta .btn{ background:var(--gold); color:#000; border-color:var(--gold); font-weight:700; }
   .explore-cta .btn:hover{ background:#ffe44d; color:#000; box-shadow:0 0 32px rgba(255,215,0,.5); }
+
+  /* ---- mobile performance ---- */
+  @media (max-width:900px), (pointer:coarse){
+    body{ background-attachment:scroll; background:#0a0a0a; }
+    body::before, body::after{ display:none !important; }
+    #bgCanvas{ display:none !important; }
+    .bg-grid{ animation:none !important; opacity:.5; position:absolute; height:100vh; }
+    .bg-arch path{ animation:none !important; stroke-dashoffset:0 !important; }
+    nav, .term, .hero-foot, .hero-eyebrow, .creator-mark{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+    nav{ background:#0a0a0a; }
+    .term{ background:#080807; box-shadow:none; }
+    .ring-b, .ring-c, .emblem-glow, .hero-logo, .flow-strip span, .marquee-track{ animation:none !important; }
+    .hero h1 em .wi{ text-shadow:none; animation:word-up 1s cubic-bezier(.16,.8,.3,1) forwards !important; }
+    .stat-value.pos, .hero-foot-stat:nth-child(3) b{ text-shadow:none; }
+    .reveal{ transition-duration:.5s; transform:translateY(14px); }
+    .metric:hover{ transform:none; }
+    .creator-photo img{ filter:grayscale(1) contrast(1.1); }
+    section{ padding:80px 0; }
+  }
 </style>
 </head>
 <body>
@@ -1369,7 +1388,7 @@
 <script>
 /* ---------- animated background: drifting network + price-like waves ---------- */
 (function(){
-  var c=document.getElementById('bgCanvas'); if(!c) return;
+  var c=document.getElementById('bgCanvas'); if(!c) return; if(window.matchMedia('(max-width:900px), (pointer:coarse)').matches) return;
   var ctx=c.getContext('2d'), reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Treat low-core-count / narrow-screen devices as "light" to keep things smooth there.
   var lowPower = (navigator.hardwareConcurrency||4) <= 4 || Math.min(window.innerWidth,window.innerHeight) < 700;
@@ -1494,7 +1513,7 @@ document.querySelectorAll('.metric').forEach(function(m){
 (function(){
   var c=document.getElementById('mcCanvas'); if(!c) return;
   var ctx=c.getContext('2d'), reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W,H,paths=[],mean=[],lo,hi,step=0,N=48,T=160,raf=null,seen=false;
+  var W,H,paths=[],mean=[],lo,hi,step=0,N=(window.innerWidth<900?20:48),T=160,raf=null,seen=false;
   function size(){ var r=c.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2); W=r.width; H=r.height; c.width=W*d; c.height=H*d; ctx.setTransform(d,0,0,d,0,0); }
   function gauss(){ var u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
   function build(){
