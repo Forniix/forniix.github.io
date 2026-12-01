@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtest Your Strategy — FORNIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--green:#00ff41;--red:#ff4d4d;--paper:#f5f5f0;--line:#2a2a22;--soft:#1f1f1a;--grey:#9d9d93;--dim:#5d5d54}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse 70% 45% at 92% -6%,rgba(255,215,0,.13),transparent 60%),radial-gradient(ellipse 60% 40% at 0% 100%,rgba(0,255,65,.07),transparent 60%),#0a0a0a;background-attachment:fixed;color:var(--paper);font:15px/1.6 'JetBrains Mono',monospace;overflow-x:hidden}
+::selection{background:var(--gold);color:#000}
+h1,h2,h3,h4{font-family:'Inter',sans-serif;font-weight:800;letter-spacing:-.035em}
+a{color:inherit}.wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:rgba(10,10,10,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--soft)}
+.nav-mark{font:800 13px 'Inter',sans-serif;letter-spacing:.3em;color:var(--gold);display:flex;align-items:center;gap:12px}.nav-mark img{height:22px;width:auto}
+.nav-links{display:flex;gap:28px;font-size:12px;align-items:center}.nav-links a{text-decoration:none;opacity:.8;transition:.3s}.nav-links a:hover{opacity:1;color:var(--gold)}
+.nav-links a.cta{color:#000;background:var(--gold);padding:8px 16px;border-radius:8px;font-weight:700;opacity:1}
+@media(max-width:720px){nav{padding:14px 16px}.nav-links a:not(.cta){display:none}.nav-mark{font-size:0}}
+.hero{text-align:center;padding:160px 0 60px}
+.eyebrow{display:inline-block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,0,.3);background:rgba(255,215,0,.08);border-radius:100px;padding:8px 18px;margin-bottom:28px}
+.hero h1{font-size:clamp(42px,8vw,88px);line-height:1.03;letter-spacing:-.045em}.hero h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 40px rgba(255,215,0,.35)}
+.hero p{max-width:540px;margin:26px auto 34px;font-size:14.5px;color:#a9a99f;line-height:1.75}
+.btn{display:inline-block;text-decoration:none;cursor:pointer;border:0;font:700 13px 'JetBrains Mono',monospace;color:#000;background:var(--gold);padding:15px 30px;border-radius:10px;transition:.25s}
+.btn:hover{background:#ffe44d;box-shadow:0 0 28px rgba(255,215,0,.5);transform:translateY(-1px)}
+section{padding:80px 0;border-bottom:1px solid var(--soft)}
+.sh{text-align:center;margin-bottom:46px}.sh h2{font-size:clamp(28px,4vw,44px)}.sh p{font-size:13px;color:var(--grey);max-width:460px;margin:14px auto 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grid>div{background:#0b0b09;padding:26px 26px 28px}.grid b{font:800 12px 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:.1em}
+.grid h4{font-size:19px;margin:10px 0 8px}.grid p{font-size:12.5px;color:var(--grey);line-height:1.7}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.price{max-width:520px;margin:0 auto;border:1px solid var(--gold);border-radius:14px;padding:38px;text-align:center;background:linear-gradient(160deg,rgba(255,215,0,.06),rgba(0,255,65,.02));box-shadow:0 0 40px -14px rgba(255,215,0,.4)}
+.price .amt{font:800 72px 'Inter',sans-serif;letter-spacing:-.04em;color:var(--gold)}.price .per{font-size:12px;color:var(--grey);margin-bottom:24px}
+.price ul{list-style:none;text-align:left;margin:0 0 28px}.price li{padding:10px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--paper)}.price li::before{content:'> ';color:var(--green)}
+form{max-width:640px;margin:0 auto;display:grid;gap:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:620px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+input,select,textarea{width:100%;background:#0b0b09;border:1px solid var(--line);border-radius:8px;color:var(--paper);font:13px 'JetBrains Mono',monospace;padding:13px 14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}textarea{min-height:130px;resize:vertical}
+.fine{font-size:11.5px;color:var(--dim);text-align:center;line-height:1.7}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:rgba(10,10,10,.6)}summary{cursor:pointer;padding:18px 22px;font:700 15px 'Inter',sans-serif;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:'+';float:right;color:var(--gold)}details[open] summary::after{content:'\2212'}details p{padding:0 22px 20px;font-size:12.5px;color:var(--grey)}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pz>div{background:#0b0b09;padding:34px 30px}.pz .e{font-size:38px;margin-bottom:6px}.pz h4{font-size:22px;margin-bottom:6px}.pz .p{font:800 30px 'Inter',sans-serif;color:var(--gold);margin-bottom:14px}
+.pz ul{list-style:none}.pz li{padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--grey)}
+.pz>div:last-child{background:linear-gradient(160deg,rgba(255,215,0,.07),rgba(0,255,65,.03))}.pz>div:last-child li{color:var(--paper)}.pz>div:last-child li::before{content:'> ';color:var(--green)}
+.pz>div:first-child li::before{content:'x ';color:var(--red)}
+@media(max-width:700px){.pz{grid-template-columns:1fr}}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}@media(max-width:700px){.quotes{grid-template-columns:1fr}}
+blockquote{border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:10px;padding:26px 28px;background:rgba(10,10,10,.6)}
+blockquote p{font:700 19px/1.4 'Inter',sans-serif;letter-spacing:-.02em;margin-bottom:14px}blockquote cite{font-style:normal;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media(max-width:860px){.rv{grid-template-columns:1fr}}
+.rv>div{background:#0b0b09;padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px}
+.rv .sum{background:linear-gradient(160deg,rgba(255,215,0,.08),rgba(0,255,65,.03));grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:28px;padding:30px 32px;flex-wrap:wrap}.rv .sumL{display:flex;align-items:center;gap:20px}.rv .sumR{display:flex;flex-direction:column;gap:14px;max-width:380px}.rv .sumR a{color:#000}
+.rv .big{font:800 64px 'Inter',sans-serif;letter-spacing:-.04em;color:var(--gold);line-height:1}
+.stars{color:var(--gold);letter-spacing:.1em;font-size:15px}
+.rv .sub{font-size:12px;color:var(--grey)}.rv .sub b{color:var(--paper);font-weight:500}
+.rv .r{display:flex;justify-content:space-between;font-size:12px;color:var(--grey);border-top:1px solid var(--line);padding:7px 0 0}.rv .r b{color:var(--gold);font-weight:500}
+.rv p{font-size:13.5px;line-height:1.65;color:var(--paper);flex:1}
+.rv .who{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}.rv .who b{color:var(--green);font-weight:500}
+.fbadge{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:12px;color:var(--grey);text-decoration:none;border:1px solid var(--line);border-radius:100px;padding:8px 18px;background:rgba(10,10,10,.6)}.fbadge:hover{border-color:var(--gold)}.fbadge b{color:var(--paper);font-weight:500}
+footer{padding:60px 0 50px}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid var(--soft);padding-top:26px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-mark"><img src="data:image/png;base64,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" alt="FORNIX mark">FORNIX</div>
+  <div class="nav-links"><a href="https://forniix.github.io/">Home</a><a href="backtested-strategies.html">Backtested strategies</a><a href="#reviews">Reviews</a><a href="#request" class="cta">Get a backtest &rarr;</a></div>
+</nav>
+
+<header class="hero"><div class="wrap">
+  <a href="https://forniix.github.io/" class="fbadge" style="margin-bottom:18px">&larr; Back to FORNIX &mdash; Finance, Quant &amp; Data Research</a><br>
+  <div class="eyebrow">BACKTEST SERVICE</div>
+  <h1>Backtest your idea<br>for the price of a <em>pizza.</em> &#127829;</h1>
+  <p>Just &#8377;499. Send us your strategy rules and we run them on years of historical data, then send back returns, drawdown, win rate and every trade. Powerful research, pocket-friendly price.</p>
+  <a href="#request" class="btn">Get my backtest &mdash; &#8377;499 &#127829;</a><br>
+  <a class="fbadge" href="https://www.fiverr.com/thesnowhillguy?public_mode=true" target="_blank" rel="noopener"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><b>4.9</b> on Fiverr &middot; see our reviews &rarr;</a>
+</div></header>
+
+<section id="reviews"><div class="wrap">
+  <div class="sh"><h2>Don&rsquo;t take our word for it.</h2><p>Real reviews from real clients on Fiverr &mdash; verified, public, and unedited.</p></div>
+  <div class="rv">
+    <div class="sum"><div class="sumL"><div class="big">4.9</div><div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="sub"><b>Top-rated</b> on Fiverr</div></div></div>
+      <div class="sumR"><div class="sub">Repeat clients from the US, UK, Switzerland and Italy. Check every review yourself on our public profile.</div>
+      <a class="btn" style="align-self:flex-start;padding:12px 22px" href="https://www.fiverr.com/thesnowhillguy?public_mode=true" target="_blank" rel="noopener">View us on Fiverr &rarr;</a></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;They work fast and good. Very good team. Thanks&rdquo;</p><div class="who"><b>dar977</b><span>Italy &middot; 8 days &middot; 3 weeks ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;Professional work. Education. Availability. Delivery times halved.&rdquo;</p><div class="who"><b>dar977</b><span>Italy &middot; 6 days &middot; 1 month ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;I received a long detailed report very quickly. They were good and professional.&rdquo;</p><div class="who"><b>dar977</b><span>Italy &middot; 5 days &middot; 2 months ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;Fast and easy&rdquo;</p><div class="who"><b>Issy798312</b><span>United Kingdom &middot; 1 day &middot; 3 months ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734; 4.7</div><p>&ldquo;Great, followed instructions well and delivered early!&rdquo;</p><div class="who"><b>the_unsocial</b><span>United States &middot; 7 days &middot; 5 months ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;Good job, will definately resuse&rdquo;</p><div class="who"><b>free2amaze</b><span>United States &middot; 13 days &middot; 5 months ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;The guys on the team really overdelivered &mdash; quick, professional, and great quality work. Very happy with the service!&rdquo;</p><div class="who"><b>vahagn</b><span>Switzerland &middot; 12 days &middot; 6 months ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734; 4.3</div><p>&ldquo;Excellent seller! I will definitiley return for future back testing needs!&rdquo;</p><div class="who"><b>sdr26863</b><span>United States &middot; 4 days &middot; 1 year ago</span></div></div>
+    <div><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div><p>&ldquo;Very professional work.&rdquo;</p><div class="who"><b>ledlovinz</b><span>Italy &middot; 5 days &middot; 2 years ago</span></div></div>
+  </div>
+  <p class="fine" style="margin-top:16px">Reviews shown exactly as written by clients on Fiverr. Delivery times vary with the complexity of each strategy. <a href="https://www.fiverr.com/thesnowhillguy?public_mode=true" target="_blank" rel="noopener" style="color:var(--gold)">See all reviews on Fiverr</a>.</p>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <div class="sh"><h2>Pizza or proof?</h2><p>Same &#8377;499. Very different value.</p></div>
+  <div class="pz">
+    <div><div class="e">&#127829;</div><h4>A large pizza</h4><div class="p">&#8377;499</div>
+      <ul><li>Gone in 20 minutes</li><li>Feels good tonight</li><li>Tells you nothing about your trade</li></ul></div>
+    <div><div class="e">&#128202;</div><h4>A backtest of your idea</h4><div class="p">&#8377;499</div>
+      <ul><li>Years of historical data</li><li>See the drawdowns before you feel them</li><li>Know your win rate, not just a hunch</li><li>Decide with numbers, not hope</li></ul></div>
+  </div>
+  <p class="fine" style="margin-top:18px">Before you put &#8377;50,000 behind an idea, spend a pizza's worth to see how it held up.</p>
+</div></section>
+
+<section id="quotes"><div class="wrap">
+  <div class="sh"><h2>Wisdom worth testing.</h2><p>The best investors keep saying the same thing. Know what you're doing.</p></div>
+  <div class="quotes">
+    <blockquote><p>&ldquo;Risk comes from not knowing what you&rsquo;re doing.&rdquo;</p><cite>Warren Buffett</cite></blockquote>
+    <blockquote><p>&ldquo;The stock market is a device for transferring money from the impatient to the patient.&rdquo;</p><cite>Warren Buffett</cite></blockquote>
+    <blockquote><p>&ldquo;The four most dangerous words in investing are: this time it&rsquo;s different.&rdquo;</p><cite>Sir John Templeton</cite></blockquote>
+    <blockquote><p>&ldquo;Know what you own, and know why you own it.&rdquo;</p><cite>Peter Lynch</cite></blockquote>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="sh"><h2>How it works.</h2><p>Three steps. No code needed from you.</p></div>
+  <div class="grid">
+    <div><b>01</b><h4>Describe it</h4><p>Fill the form with your entry, exit and stop rules in plain words, plus the market and date range.</p></div>
+    <div><b>02</b><h4>We backtest it</h4><p>We code your rules and run them on historical data, with brokerage and slippage included.</p></div>
+    <div><b>03</b><h4>Get the report</h4><p>You receive a results report in the same format as our <a href="backtested-strategies.html" style="color:var(--gold)">published strategies</a>.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="sh"><h2>One price.</h2><p>No subscription. Pay per backtest.</p></div>
+  <div class="price">
+    <div class="amt">&#8377;499</div><div class="per">per strategy backtest &middot; about the price of a pizza &#127829;</div>
+    <ul>
+      <li>Total PnL, win rate, profit factor, max drawdown</li>
+      <li>Year-by-year and month-by-month breakdown</li>
+      <li>Equity curve and full trade list (CSV)</li>
+      <li>Index, crypto or other liquid markets</li>
+      <li>Costs and slippage included</li>
+    </ul>
+    <a href="#request" class="btn">Request a backtest</a>
+  </div>
+</div></section>
+
+<section id="request"><div class="wrap">
+  <div class="sh"><h2>Request your backtest.</h2><p>Be specific. Clear rules give a more accurate result.</p></div>
+  <form id="bf">
+    <div class="row">
+      <div><label for="name">Name</label><input id="name" required autocomplete="name"></div>
+      <div><label for="contact">Email or WhatsApp</label><input id="contact" required></div>
+    </div>
+    <div class="row">
+      <div><label for="asset">Asset class</label><select id="asset"><option>Index</option><option>Crypto</option><option>Stocks</option><option>Forex</option><option>Commodities</option></select></div>
+      <div><label for="mkt">Instrument</label><input id="mkt" placeholder="e.g. NIFTY 50, BTC/USDT" required></div>
+    </div>
+    <div class="row">
+      <div><label for="tf">Timeframe</label><select id="tf"><option>Daily</option><option>1-hour</option><option>15-min</option><option>5-min</option><option>Other</option></select></div>
+      <div><label for="range">Date range</label><input id="range" placeholder="e.g. 2018 to 2025"></div>
+    </div>
+    <div><label for="rules">Strategy rules</label><textarea id="rules" required placeholder="Entry: ...&#10;Exit: ...&#10;Stop loss / target: ...&#10;Position size: ..."></textarea></div>
+    <button type="submit" class="btn">Submit request &mdash; &#8377;499</button>
+    <p class="fine">Your request is sent to us securely. Payment details are shared after we confirm your rules are testable.</p>
+  </form>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sh"><h2>Questions.</h2></div>
+  <details><summary>What is included in &#8377;499?</summary><p>One strategy with one set of rules, tested on one instrument and one timeframe. You get a full results report covering total returns, maximum drawdown and win rate, plus the complete list of every trade the strategy took, with entry and exit details, so you can check the logic yourself. If you want to test another instrument, timeframe or a variation of the rules, that is a separate backtest.</p></details>
+  <details><summary>What do I need to send you?</summary><p>Your rules written clearly: entry, exit, stop loss or target, and position sizing, along with the instrument, timeframe and date range you want tested. The request form below has a field for each. The more specific your rules, the more accurate the result. If something is unclear, we will ask you before starting rather than guess.</p></details>
+  <details><summary>Can you backtest any idea?</summary><p>Only rules that can be written down clearly and tested on available price data, such as indicator crossovers, breakouts, price patterns, time-based entries and fixed risk rules. Discretionary calls, gut feel or news-based ideas can't be tested reliably. If you are not sure whether your idea is testable, send it anyway and we will tell you before you pay.</p></details>
+  <details><summary>Which markets and timeframes can you test?</summary><p>Indices, crypto, stocks, forex and commodities, on timeframes from daily down to 5-minute. Availability of historical data varies by instrument and timeframe, so very long ranges on very short timeframes may not always be possible. We will confirm what is available for your idea when we review your rules.</p></details>
+  <details><summary>How long does it take?</summary><p>Delivery time depends on how complex your strategy is. Our Fiverr clients have received reports in anywhere from 1 day to under two weeks, and several have noted early delivery. Simple rule sets are usually the quickest.</p></details>
+  <details><summary>When do I pay?</summary><p>Not on submission. After you send your request we review your rules, and payment details are shared only once we confirm your strategy is testable. You will not be asked to pay for something we cannot test.</p></details>
+  <details><summary>Can I trust you? Where can I see proof?</summary><p>Yes, and you do not have to take our word for it. Our Fiverr profile is public, rated 4.9, with reviews from clients in the US, UK, Switzerland and Italy, including repeat customers. Open it from the reviews section above and read every review yourself.</p></details>
+  <details><summary>Does a good backtest mean it will make money?</summary><p>No. Backtests are historical and do not guarantee future results. Markets change, and real trading adds costs, slippage and emotion that a test can only partly capture. Treat the report as research that helps you see how an idea behaved, including how deep its losing periods were, before you risk real money. It is not a promise or financial advice.</p></details>
+</div></section>
+
+<footer><div class="wrap"><div class="foot"><div>FORNIX &mdash; Systematic Trading Research &middot; <a href="https://www.fiverr.com/thesnowhillguy?public_mode=true" target="_blank" rel="noopener" style="color:var(--gold)">Fiverr &#9733; 4.9</a></div><div>Backtested results are historical and do not guarantee future results. &copy; 2026</div></div></div></footer>
+
+<script>
+/* ===== GOOGLE SHEET SETTINGS ===== */
+/* Paste the Apps Script Web App URL here after you deploy it (see setup steps). */
+const SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbyiTjz9WMCriQ431i0blFgEH3dIVRAU9P7iBDl32j1kic0Jrb3I_IXrkXYtd3QjG_STqQ/exec';
+/* ================================================================= */
+const form=document.getElementById('bf');
+const btn=form.querySelector('button[type=submit]');
+const note=form.querySelector('.fine');
+const btnText=btn.innerHTML;
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(SHEET_ENDPOINT.includes('PASTE_YOUR')){note.textContent='Form is not connected yet. Please add your Sheet endpoint in the page script.';return;}
+  const data=new URLSearchParams();
+  data.append('name',document.getElementById('name').value.trim());
+  data.append('contact',document.getElementById('contact').value.trim());
+  data.append('asset',document.getElementById('asset').value);
+  data.append('mkt',document.getElementById('mkt').value.trim());
+  data.append('tf',document.getElementById('tf').value);
+  data.append('range',document.getElementById('range').value.trim());
+  data.append('rules',document.getElementById('rules').value.trim());
+  btn.disabled=true;btn.textContent='Sending...';
+  try{
+    await fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data});
+    form.reset();
+    btn.textContent='Request received \u2713';
+    note.textContent='Thanks! We have your request and will contact you shortly to confirm your rules. Payment details are shared only after that.';
+  }catch(err){
+    btn.disabled=false;btn.innerHTML=btnText;
+    note.textContent='Something went wrong. Please check your connection and try again.';
+  }
+});
+</script>
+</body>
+</html>
