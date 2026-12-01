@@ -375,6 +375,15 @@
     .statusbar .hide-m{ display:none; }
     .wrap{ padding:0 20px; }
   }
+
+  /* asset class tabs */
+  .asset-tabs{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:0 auto 10px; padding:0 20px; position:relative; z-index:1; }
+  .asset-tab{ all:unset; box-sizing:border-box; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--paper); border:1px solid var(--line); background:rgba(10,10,10,.6); padding:12px 26px; border-radius:100px; transition:border-color .25s, color .25s, background .25s, box-shadow .25s; }
+  .asset-tab:hover{ border-color:var(--gold); color:var(--gold); }
+  .asset-tab:focus-visible{ outline:1px solid var(--gold); outline-offset:3px; }
+  .asset-tab.active{ background:var(--gold); border-color:var(--gold); color:#000; font-weight:700; box-shadow:0 0 24px -6px rgba(255,215,0,.5); }
+  .asset-tab small{ opacity:.65; margin-left:8px; font-size:10.5px; }
+  .asset-pane[hidden]{ display:none; }
 </style>
 </head>
 <body>
@@ -396,8 +405,13 @@
     <p class="hero-sub reveal reveal-delay-2">Select a strategy to open its backtested results.</p>
   </div>
 </header>
+<div class="asset-tabs" role="tablist" aria-label="Asset classes">
+  <button type="button" class="asset-tab active" role="tab" aria-selected="true" aria-controls="paneIndex" data-pane="paneIndex" data-hash="index">Index<small>US 100 · NIFTY 50</small></button>
+  <button type="button" class="asset-tab" role="tab" aria-selected="false" aria-controls="paneCrypto" data-pane="paneCrypto" data-hash="crypto">Crypto<small>BTC</small></button>
+</div>
 <section class="tight strat-list">
   <div class="wrap">
+    <div class="asset-pane" id="paneIndex" role="tabpanel">
     <div class="strat-box" id="sb1">
       <button type="button" class="strat-toggle" aria-expanded="false" aria-controls="sp1">
         <span class="sn">US 100 Buy Model</span>
@@ -464,6 +478,19 @@
 
     <div class="group-label reveal">NIFTY 50 — 15-MIN &amp; DAILY BACKTESTS, 2015–2024</div>
     <div id="niftyBoxes"></div>
+    </div>
+
+    <div class="asset-pane" id="paneCrypto" role="tabpanel" hidden>
+
+    <div class="group-label reveal" id="crypto">CRYPTO — BTC/USDT DAILY BACKTESTS, 2023–2026</div>
+    <div class="chart-card" style="margin-bottom:14px">
+      <h4>Sharpe ratio by strategy</h4>
+      <div class="cap">BTC/USDT daily, Jan 2023 – Feb 2026, 0.1% commission + 0.05% slippage. Green = 30+ trades, gold = 20–29, red = profit factor below 1.</div>
+      <div id="cSharpeCrypto"></div>
+    </div>
+    <div id="cryptoBoxes"></div>
+    <p class="section-note" style="max-width:none;margin-top:18px;text-align:left">Rows 1–9 come from a single public 49-strategy backtest, not independently verified. BTC rose from about $16.5k to $97k in this window, which favours trend-following. Strategy 10 trades QQQ/SHY using a BTC signal. Sources: dev.to (maymay5692); QuantConnect research #21195.</p>
+    </div>
   </div>
 </section>
 
@@ -632,6 +659,71 @@ NIFTY.forEach((st,i)=>{
   document.getElementById('t_'+id).innerHTML=`<table class="data">${th}${rows}</table>`;
 });
 
+
+const CRYPTO=[
+{n:'EMA Crossover',ty:'Trend following',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.30,ret:491,dd:-34,wr:35,tr:34,pf:1.73,par:'Fast EMA 12, slow EMA 26',note:'Best Sharpe among strategies with 30+ trades. Only two parameters. Bull-market tailwind.'},
+{n:'Parabolic SAR',ty:'Trend following',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.25,ret:456,dd:-37,wr:36,tr:94,pf:1.09,par:'Default SAR settings',note:'Large trade count, but profit factor barely above 1.'},
+{n:'Triple Moving Average',ty:'Trend following',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.25,ret:502,dd:-39,wr:35,tr:20,pf:1.45,par:'Three MAs (periods not published)',note:'Borderline sample size at 20 trades.'},
+{n:'MACD',ty:'Trend / momentum',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.17,ret:428,dd:-33,wr:36,tr:84,pf:1.00,par:'Default MACD settings',note:'Profit factor of 1.00 means the edge is thin after costs.'},
+{n:'Price Momentum',ty:'Momentum',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.07,ret:283,dd:-32,wr:36,tr:135,pf:1.46,par:'Lookback not published',note:'Highest trade count in the top group, so the most statistically robust.'},
+{n:'Donchian Breakout',ty:'Breakout',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.06,ret:320,dd:-37,wr:34,tr:32,pf:0.73,par:'Channel length not published',note:'Profit factor below 1 despite a positive return.'},
+{n:'Swing Trading',ty:'Swing',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:1.03,ret:311,dd:-42,wr:36,tr:28,pf:1.21,par:'Rules not published',note:'Borderline sample size at 28 trades.'},
+{n:'SMA Crossover',ty:'Trend following',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:0.99,ret:330,dd:-38,wr:27,tr:45,pf:0.96,par:'SMA periods not published',note:'Low win rate and profit factor under 1.'},
+{n:'RSI Mean Reversion',ty:'Mean reversion',per:'Jan 2023 \u2013 Feb 2026',tf:'Daily',sh:0.80,ret:358,dd:-71,wr:74,tr:27,pf:1.15,par:'RSI thresholds not published',note:'High win rate but a 71% drawdown. Other mean-reversion strategies in the same test had negative Sharpe.'},
+{n:'BTC Regime Gate (QQQ / SHY)',ty:'Trend + momentum signal',per:'Jan 2014 \u2013 Aug 2026',tf:'Weekly rebalance',sh:0.84,ret:null,dd:null,wr:null,tr:null,pf:null,par:'Hold QQQ when BTC > 50-day SMA and 20-day ROC > 0, else SHY',note:'Trades ETFs, not BTC. Benchmarks: SPY buy-and-hold Sharpe 0.56, QQQ buy-and-hold 0.68.'}
+];
+const dash='\u2014', cv=(v,f)=>v==null?dash:f(v);
+(function(){
+  // Sharpe chart
+  const W=640,rowH=32,L=190,R=54,T=8,H=T+rowH*CRYPTO.length+10, mx=1.6, x=v=>L+(W-L-R)*v/mx;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio by crypto strategy">`;
+  CRYPTO.forEach((c,i)=>{
+    const yy=T+i*rowH, cls=c.pf!=null&&c.pf<1?'f-neg':(c.tr!=null&&c.tr>=30?'f-pos':'f-mid');
+    s+=`<text x="${L-10}" y="${yy+rowH/2+4}" text-anchor="end" style="font-size:10.5px">${c.n.length>26?c.n.slice(0,24)+'\u2026':c.n}</text>`;
+    s+=`<rect class="${cls}" x="${L}" y="${yy+5}" width="${x(c.sh)-L}" height="${rowH-10}"/>`;
+    s+=`<text class="val" x="${x(c.sh)+8}" y="${yy+rowH/2+4}">${c.sh.toFixed(2)}</text>`;
+  });
+  s+=`<line class="axis" x1="${L}" x2="${L}" y1="${T}" y2="${H-10}"/></svg>`;
+  document.getElementById('cSharpeCrypto').innerHTML=s;
+  // boxes
+  document.getElementById('cryptoBoxes').innerHTML=CRYPTO.map((c,i)=>{
+    const id='cr'+i;
+    return `
+<div class="strat-box" id="sb_${id}">
+  <button type="button" class="strat-toggle" aria-expanded="false" aria-controls="sp_${id}">
+    <span class="sn">${i+1}. ${c.n}</span>
+    <span class="st">${i<9?'BTC/USDT':'BTC signal \u2192 QQQ/SHY'} \u00b7 ${c.tf} \u00b7 ${c.per}</span>
+    <span class="plus" aria-hidden="true"></span>
+  </button>
+  <div class="strat-panel" id="sp_${id}"><div class="strat-inner">
+    <div class="mini-stats">
+      <div><b>${c.sh.toFixed(2)}</b><span>Sharpe</span></div>
+      <div><b>${cv(c.ret,v=>v.toLocaleString('en-US')+'%')}</b><span>Total return</span></div>
+      <div><b class="${c.dd!=null?'neg-val':''}">${cv(c.dd,v=>'\u2212'+Math.abs(v)+'%')}</b><span>Max drawdown</span></div>
+      <div><b>${cv(c.wr,v=>v+'%')}</b><span>Win rate</span></div>
+      <div><b>${cv(c.tr,v=>v.toLocaleString('en-US'))}</b><span>Trades</span></div>
+      <div><b class="${c.pf!=null&&c.pf<1?'neg-val':''}">${cv(c.pf,v=>v.toFixed(2))}</b><span>Profit factor</span></div>
+      <div><b style="font-size:13px">${c.ty}</b><span>Type</span></div>
+      <div><b style="font-size:13px">${c.tf}</b><span>Timeframe</span></div>
+    </div>
+    <div class="tbl-wrap" style="border-top:1px solid var(--line);margin-bottom:34px"><table class="data" style="min-width:0">
+      <tr><th style="text-align:left">Parameters</th><td style="white-space:normal;text-align:left">${c.par}</td></tr>
+      <tr><th style="text-align:left">Notes</th><td style="white-space:normal;text-align:left">${c.note}</td></tr>
+    </table></div>
+  </div></div>
+</div>`;}).join('');
+})();
+
+(function(){
+  const tabs=[...document.querySelectorAll('.asset-tab')];
+  function show(tab,push){
+    tabs.forEach(t=>{const on=t===tab; t.classList.toggle('active',on); t.setAttribute('aria-selected',on); document.getElementById(t.dataset.pane).hidden=!on;});
+    if(push) history.replaceState(null,'','#'+tab.dataset.hash);
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t,true)));
+  const h=location.hash.slice(1), init=tabs.find(t=>t.dataset.hash===h);
+  if(init) show(init,false);
+})();
 document.querySelectorAll('.strat-toggle').forEach(b=>b.addEventListener('click',()=>{
   const box=b.closest('.strat-box'), open=box.classList.toggle('open'); b.setAttribute('aria-expanded',open);
 }));
