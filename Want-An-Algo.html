@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Want An Algo — FORNIX</title>
+<style>
+  :root{ --gold:#FFD700; --gold2:#b8960b; --bg:#070707; --card:#0f0f0e; --line:#262624; --text:#ececE6; --muted:#9a9a94; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:'Helvetica Neue',Arial,sans-serif; line-height:1.65; overflow-x:hidden; }
+  body::before{ content:""; position:fixed; inset:0; z-index:-2;
+    background-image:linear-gradient(rgba(255,215,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,.035) 1px,transparent 1px);
+    background-size:60px 60px; mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%); -webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%); }
+  .glow{ position:fixed; width:620px; height:620px; border-radius:50%; background:radial-gradient(circle,rgba(255,215,0,.12),transparent 65%); top:-200px; left:50%; transform:translateX(-50%); z-index:-1; animation:pulse 7s ease-in-out infinite; pointer-events:none; }
+  @keyframes pulse{ 0%,100%{ opacity:.6; transform:translateX(-50%) scale(1);} 50%{ opacity:1; transform:translateX(-50%) scale(1.15);} }
+  #progress{ position:fixed; top:0; left:0; height:2px; width:0; background:linear-gradient(90deg,var(--gold2),var(--gold)); z-index:100; }
+
+  nav{ position:sticky; top:0; z-index:50; display:flex; justify-content:space-between; align-items:center; padding:16px 40px; background:rgba(7,7,7,.75); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  nav a{ color:var(--gold); text-decoration:none; font-size:13px; letter-spacing:.14em; text-transform:uppercase; transition:opacity .2s; }
+  nav a:hover{ opacity:.7; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 24px; }
+
+  .hero{ text-align:center; padding:120px 0 80px; }
+  .eyebrow{ display:inline-flex; align-items:center; gap:10px; color:var(--gold); font-size:12px; letter-spacing:.26em; text-transform:uppercase; padding:8px 18px; border:1px solid var(--line); border-radius:100px; background:rgba(255,215,0,.04); }
+  .eyebrow i{ width:7px; height:7px; border-radius:50%; background:var(--gold); animation:blink 1.6s infinite; }
+  @keyframes blink{ 0%,100%{ opacity:1; box-shadow:0 0 0 0 rgba(255,215,0,.6);} 50%{ opacity:.5; box-shadow:0 0 0 7px rgba(255,215,0,0);} }
+  h1{ font-size:clamp(42px,8vw,86px); line-height:1.03; font-weight:700; letter-spacing:-.03em; margin-top:26px; }
+  h1 span{ background:linear-gradient(110deg,var(--gold2),var(--gold),#fff6c2,var(--gold),var(--gold2)); background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 5s linear infinite; }
+  @keyframes shine{ to{ background-position:-250% 0; } }
+  .sub{ color:var(--muted); max-width:650px; margin:26px auto 0; font-size:18px; }
+
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1px; margin-top:60px; background:var(--line); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .stat{ background:var(--card); padding:26px 12px; text-align:center; }
+  .stat b{ display:block; font-size:34px; color:var(--gold); font-weight:700; }
+  .stat small{ color:var(--muted); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+
+  section{ padding:80px 0; }
+  .label{ color:var(--gold); font-size:12px; letter-spacing:.26em; text-transform:uppercase; margin-bottom:12px; }
+  h2{ font-size:clamp(28px,4vw,40px); margin-bottom:20px; font-weight:600; letter-spacing:-.01em; }
+  p{ opacity:.85; max-width:760px; margin-bottom:14px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin-top:34px; }
+  .card{ position:relative; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px; overflow:hidden; transition:transform .35s, border-color .35s, box-shadow .35s; }
+  .card::before{ content:""; position:absolute; inset:0; background:radial-gradient(320px circle at var(--x,50%) var(--y,0%),rgba(255,215,0,.12),transparent 60%); opacity:0; transition:opacity .3s; }
+  .card:hover{ transform:translateY(-6px); border-color:rgba(255,215,0,.5); box-shadow:0 18px 40px rgba(0,0,0,.5); }
+  .card:hover::before{ opacity:1; }
+  .card > *{ position:relative; }
+  .icon{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); display:grid; place-items:center; color:var(--gold); margin-bottom:18px; background:rgba(255,215,0,.05); transition:background .3s, color .3s; }
+  .card:hover .icon{ background:var(--gold); color:#0a0a0a; }
+  .icon svg{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3{ font-size:18px; margin-bottom:8px; }
+  .card p{ font-size:14.5px; color:var(--muted); margin:0; opacity:1; }
+
+  .flow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; margin-top:34px; counter-reset:s; position:relative; }
+  .flow .card{ counter-increment:s; }
+  .flow .card::after{ content:"0" counter(s); position:absolute; top:18px; right:22px; font-size:34px; font-weight:700; color:rgba(255,215,0,.12); }
+
+  .cta{ text-align:center; margin:30px 0 90px; padding:80px 24px; border:1px solid var(--line); border-radius:28px; background:radial-gradient(ellipse at 50% 0%,rgba(255,215,0,.1),transparent 65%),var(--card); position:relative; overflow:hidden; }
+  .cta h2{ font-size:clamp(28px,4.5vw,44px); }
+  .cta p{ margin:0 auto 34px; color:var(--muted); }
+  .btn{ position:relative; display:inline-flex; align-items:center; gap:10px; background:var(--gold); color:#0a0a0a; text-decoration:none; font-weight:700; font-size:15px; letter-spacing:.03em; padding:17px 42px; border-radius:100px; border:1px solid var(--gold); overflow:hidden; transition:transform .3s, box-shadow .3s; animation:ring 2.8s infinite; }
+  .btn::before{ content:""; position:absolute; top:0; left:-80%; width:50%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-20deg); animation:sweep 3.2s infinite; }
+  .btn:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 14px 36px rgba(255,215,0,.3); }
+  .btn .arr{ transition:transform .3s; }
+  .btn:hover .arr{ transform:translateX(5px); }
+  @keyframes sweep{ 0%{ left:-80%; } 60%,100%{ left:140%; } }
+  @keyframes ring{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,215,0,.35);} 50%{ box-shadow:0 0 0 14px rgba(255,215,0,0);} }
+
+  footer{ text-align:center; color:var(--muted); font-size:12px; padding:28px 24px; border-top:1px solid var(--line); }
+
+  .reveal{ opacity:0; transform:translateY(34px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:var(--d,0s); }
+  .reveal.in{ opacity:1; transform:none; }
+  @media (max-width:600px){ nav{ padding:14px 16px; } .hero{ padding:80px 0 50px; } section{ padding:56px 0; } }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } .reveal{ opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="glow"></div>
+
+<nav>
+  <a href="https://forniix.github.io/">← FORNIX</a>
+  <a href="https://thesnowhillguy.github.io/DELTABOTZ/" target="_blank" rel="noopener">Get Your Algo</a>
+</nav>
+
+<header class="hero wrap">
+  <span class="eyebrow reveal"><i></i>Algorithmic Trading</span>
+  <h1 class="reveal" style="--d:.1s">Want An <span>Algo?</span></h1>
+  <p class="sub reveal" style="--d:.2s">Let a fully automatic trading system do the watching, the thinking and the executing, so emotion never touches your trades.</p>
+  <div class="stats reveal" style="--d:.3s">
+    <div class="stat"><b data-count="24" data-suffix="/5">0</b><small>Market Coverage</small></div>
+    <div class="stat"><b data-count="100" data-suffix="%">0</b><small>Rule-Based</small></div>
+    <div class="stat"><b data-count="0" data-suffix="">0</b><small>Emotional Trades</small></div>
+    <div class="stat"><b data-count="1" data-prefix="<" data-suffix="s">0</b><small>Order Execution</small></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <div class="label reveal">The Basics</div>
+    <h2 class="reveal">What is a trading algo?</h2>
+    <p class="reveal">A trading algo (algorithmic trading system) is a set of clear, pre-defined rules turned into code. Those rules describe when to enter a trade, how much to risk, where to place the stop loss, and when to take profit or exit.</p>
+    <p class="reveal">Instead of you staring at charts, the algo reads market data, checks every condition of your strategy, and acts the moment those conditions are met, in exactly the same way every single time.</p>
+  </section>
+
+  <section>
+    <div class="label reveal">How It Works</div>
+    <h2 class="reveal">Fully automatic, start to finish</h2>
+    <p class="reveal">A fully automated algo connects to your broker and handles the entire trade lifecycle without you clicking anything.</p>
+    <div class="flow">
+      <div class="card reveal" style="--d:0s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Scans the market</h3><p>Monitors prices and indicators continuously across the instruments your strategy covers.</p></div>
+      <div class="card reveal" style="--d:.1s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Finds the setup</h3><p>Triggers only when every rule of your strategy is satisfied. No guessing, no hunches.</p></div>
+      <div class="card reveal" style="--d:.2s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Places the order</h3><p>Sends entry, stop loss and target to the broker instantly, with no manual delay.</p></div>
+      <div class="card reveal" style="--d:.3s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></div><h3>Manages the risk</h3><p>Applies position sizing, trailing stops and exits exactly as the plan says.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label reveal">Why Automate</div>
+    <h2 class="reveal">Advantages of an algo</h2>
+    <div class="grid">
+      <div class="card reveal" style="--d:0s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></div><h3>No emotions</h3><p>Fear, greed and hesitation are the top reasons traders break their own plan. An algo has none of them.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><h3>Speed of execution</h3><p>Orders go out in milliseconds, so you get the price your strategy intended, not what is left after a delay.</p></div>
+      <div class="card reveal" style="--d:.16s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Consistency & discipline</h3><p>Every trade follows the same rules. No skipped setups, no revenge trades, no moved stops.</p></div>
+      <div class="card reveal" style="--d:0s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><h3>Backtested first</h3><p>Test the logic on historical data before going live, so you know how the strategy behaved before risking real money.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><h3>Works while you don't</h3><p>Trade while you work, study or sleep. The algo needs no screen time and no breaks.</p></div>
+      <div class="card reveal" style="--d:.16s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Built-in risk control</h3><p>Stop loss, daily loss limits and position size are enforced automatically, every time.</p></div>
+    </div>
+  </section>
+
+  <div class="cta reveal">
+    <div class="label">Next Step</div>
+    <h2>Ready to automate your strategy?</h2>
+    <p>Get your own algo built and running. Tap below to get started.</p>
+    <a class="btn" href="https://thesnowhillguy.github.io/DELTABOTZ/" target="_blank" rel="noopener">Get Your Algo <span class="arr">→</span></a>
+  </div>
+
+</main>
+
+<footer>Trading involves risk. Past performance does not guarantee future results. This page is for information only and is not financial advice.</footer>
+
+<script>
+  // scroll progress
+  var bar=document.getElementById('progress');
+  addEventListener('scroll',function(){ var h=document.documentElement; bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'; },{passive:true});
+
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  // count-up stats
+  var so=new IntersectionObserver(function(es){ es.forEach(function(e){
+    if(!e.isIntersecting) return; so.unobserve(e.target);
+    var el=e.target, to=+el.dataset.count, pre=el.dataset.prefix||'', suf=el.dataset.suffix||'', t0=performance.now();
+    (function step(t){ var p=Math.min((t-t0)/1400,1), v=Math.round(to*(1-Math.pow(1-p,3))); el.textContent=pre+v+suf; if(p<1) requestAnimationFrame(step); })(t0);
+  }); },{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){ so.observe(el); });
+
+  // card spotlight
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('mousemove',function(e){ var r=c.getBoundingClientRect(); c.style.setProperty('--x',(e.clientX-r.left)+'px'); c.style.setProperty('--y',(e.clientY-r.top)+'px'); });
+  });
+</script>
+</body>
+</html>
