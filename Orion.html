@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORION — Fornix AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0c0c0d;
+    --paper:#f5f5f0;
+    --line:#3a3a3a;
+    --line-soft:#1c1c1c;
+    --grey:#9a9a96;
+    --grey-dim:#525250;
+    --gold:#FFD700;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(ellipse 90% 55% at 18% -8%, rgba(150,150,155,.14) 0%, transparent 55%),
+      radial-gradient(ellipse 80% 50% at 85% 8%, rgba(140,140,150,.10) 0%, transparent 55%),
+      radial-gradient(ellipse 100% 60% at 50% 105%, rgba(120,120,130,.14) 0%, transparent 60%),
+      linear-gradient(160deg, #101012 0%, #0a0a0b 40%, #131315 70%, #08080a 100%);
+    background-attachment:fixed;
+    color:var(--paper);
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--paper); color:var(--black); }
+  h1,h2,h3,.display{ font-family:'Inter', sans-serif; font-weight:450; letter-spacing:-0.01em; }
+  a{ color:inherit; }
+
+  /* ---------- AI network background ---------- */
+  #net{ position:fixed; inset:0; z-index:0; opacity:.45; pointer-events:none; }
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(to right, var(--line-soft) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line-soft) 1px, transparent 1px);
+    background-size:120px 120px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, black 0%, transparent 72%);
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, black 0%, transparent 72%);
+    opacity:.6;
+  }
+  @media (max-width:700px){ #net{ opacity:.25; } }
+
+  nav, header, main, footer, section{ position:relative; z-index:1; }
+  .wrap{ max-width:1100px; margin:0 auto; padding:0 40px; }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.16,.8,.3,1), transform .9s cubic-bezier(.16,.8,.3,1); }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  .reveal-delay-1{ transition-delay:.08s; }
+  .reveal-delay-2{ transition-delay:.16s; }
+  .reveal-delay-3{ transition-delay:.24s; }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 40px; mix-blend-mode:difference;
+  }
+  .nav-mark{
+    font-family:'Inter', sans-serif; font-size:20px; letter-spacing:0.02em;
+    display:flex; align-items:center; gap:10px; text-decoration:none;
+  }
+  .nav-mark .dot{ width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px 2px rgba(255,215,0,.5); }
+  .nav-mark .sub{ color:var(--grey); font-weight:400; font-size:13px; }
+  .nav-links{ display:flex; gap:12px; font-size:12.5px; align-items:center; }
+  .nav-links a{ text-decoration:none; opacity:.75; transition:opacity .3s; }
+  .nav-links a:hover{ opacity:1; }
+  .nav-cta{
+    border:1px solid #4a4a47; padding:9px 18px; border-radius:100px;
+    opacity:1 !important; display:inline-flex; align-items:center; gap:8px;
+    transition:background .3s, color .3s, border-color .3s, box-shadow .3s;
+  }
+  .nav-cta:hover{ background:var(--gold); color:#0a0a0a; border-color:var(--gold); box-shadow:0 0 24px rgba(255,215,0,.25); }
+  @media (max-width:900px){
+    nav{ padding:18px 16px; }
+    .nav-mark{ font-size:16px; }
+    .nav-links{ gap:6px; font-size:10.5px; }
+    .nav-cta{ padding:7px 10px; gap:4px; }
+  }
+
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; position:relative;
+    padding-top:120px; padding-bottom:80px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .hero .wrap{ display:flex; flex-direction:column; align-items:center; }
+  .hero-eyebrow{ font-size:12.5px; color:var(--grey); display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:34px; }
+  .hero-eyebrow::before, .hero-eyebrow::after{ content:''; width:34px; height:1px; background:var(--line); }
+  .hero-eyebrow strong{ color:var(--gold); font-weight:500; }
+
+  h1.orion-mark{
+    font-family:'Inter', sans-serif; font-weight:700;
+    font-size:clamp(70px, 14vw, 180px); line-height:.92; letter-spacing:-.02em;
+    color:var(--paper);
+    text-shadow:0 0 60px rgba(255,215,0,.14);
+  }
+  .hero-sub{ max-width:600px; margin:30px auto 0; color:var(--grey); font-family:'Inter',sans-serif; font-size:16.5px; line-height:1.7; }
+  .hero-sub strong{ color:var(--paper); font-weight:600; }
+  .hero-ctas{ margin-top:40px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    padding:13px 26px; border-radius:100px; text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease, background .3s, color .3s, border-color .3s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-solid{ background:var(--gold); color:#0a0a0a; }
+  .btn-solid:hover{ transform:translateY(-2px); box-shadow:0 8px 28px rgba(255,215,0,.25); background:#fff; }
+  .btn-line{ border:1px solid #4a4a47; color:var(--paper); }
+  .btn-line:hover{ border-color:var(--gold); color:var(--gold); background:rgba(255,215,0,.06); }
+
+  section.block{ padding:11vh 0; }
+  .section-head{ max-width:620px; margin-bottom:50px; }
+  .section-head .k{ color:var(--gold); font-size:12.5px; letter-spacing:.04em; margin-bottom:14px; }
+  .section-head h2{ font-size:clamp(28px,4vw,42px); color:var(--paper); margin-bottom:16px; }
+  .section-head p{ color:var(--grey); font-family:'Inter',sans-serif; font-size:15.5px; line-height:1.7; }
+
+  .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:60px; align-items:start; }
+  @media (max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ font-family:'Inter',sans-serif; color:var(--grey); font-size:15.5px; line-height:1.75; margin-bottom:18px; }
+  .about-grid p strong{ color:var(--paper); font-weight:600; }
+
+  .stat-card{ border:1px solid var(--line); padding:26px; border-radius:16px; background:rgba(255,255,255,.015); }
+  .stat-card + .stat-card{ margin-top:16px; }
+  .stat-card .num{ font-family:'Inter',sans-serif; font-weight:700; font-size:30px; color:var(--gold); }
+  .stat-card .lbl{ color:var(--grey); font-size:12.5px; margin-top:6px; }
+
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:860px){ .grid3{ grid-template-columns:1fr; } }
+  .card{ border:1px solid var(--line); padding:28px 24px; border-radius:16px; background:rgba(255,255,255,.012); transition:border-color .2s ease, transform .2s ease; }
+  .card:hover{ border-color:#6a5a1f; transform:translateY(-3px); }
+  .card .k{ color:var(--gold); font-size:12px; margin-bottom:12px; }
+  .card h3{ font-family:'Inter',sans-serif; font-weight:650; font-size:17px; color:var(--paper); margin-bottom:10px; }
+  .card p{ color:var(--grey); font-size:13.5px; line-height:1.6; font-family:'JetBrains Mono',monospace; }
+
+  .flow-row{ display:grid; grid-template-columns:64px 1fr; gap:22px; padding:24px 0; border-top:1px solid var(--line-soft); }
+  .flow-row:last-child{ border-bottom:1px solid var(--line-soft); }
+  .flow-row .n{ font-family:'Inter',sans-serif; font-weight:700; font-size:22px; color:var(--grey-dim); }
+  .flow-row h4{ font-family:'Inter',sans-serif; font-weight:600; font-size:16px; color:var(--paper); margin-bottom:6px; }
+  .flow-row p{ color:var(--grey); font-size:13.5px; line-height:1.6; max-width:560px; }
+
+  .cta{ text-align:center; border-top:1px solid var(--line-soft); padding:11vh 0 13vh; }
+  .cta h2{ font-size:clamp(24px,3.4vw,34px); margin-bottom:14px; }
+  .cta p{ color:var(--grey); font-family:'Inter',sans-serif; margin-bottom:28px; }
+
+  footer{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:26px 40px; color:var(--grey-dim); font-size:12px;
+    border-top:1px solid var(--line-soft);
+  }
+  footer a{ color:var(--grey); text-decoration:none; }
+  footer a:hover{ color:var(--gold); }
+
+  .back-btn{
+    position:fixed; right:20px; bottom:20px; z-index:9990;
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 18px; border-radius:999px;
+    background:rgba(12,12,13,.82); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid #4a4a47; color:var(--paper); text-decoration:none;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.04em;
+    transition:border-color .3s, color .3s, box-shadow .3s, transform .3s;
+  }
+  .back-btn:hover{ border-color:var(--gold); color:var(--gold); box-shadow:0 0 24px rgba(255,215,0,.2); transform:translateX(-2px); }
+  @media (max-width:640px){ .back-btn{ right:14px; bottom:14px; padding:10px 14px; } }
+</style>
+</head>
+<body>
+
+<canvas id="net"></canvas>
+<div class="bg-grid"></div>
+
+<nav>
+  <a class="nav-mark" href="index.html"><span class="dot"></span>FORNIX <span class="sub">/ Orion</span></a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#how">How it works</a>
+    <a href="index.html" class="nav-cta">← Fornix</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-eyebrow reveal"><strong>FORNIX</strong> presents an AI research engine</div>
+      <h1 class="orion-mark reveal reveal-delay-1">ORION</h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        Orion is Fornix's AI layer — it reads markets, strategies, and data the way a quant desk would, then explains what it finds in plain language. <strong>Built to think alongside you, not instead of you.</strong>
+      </p>
+      <div class="hero-ctas reveal reveal-delay-3">
+        <a href="#" class="btn btn-solid" onclick="var b=document.getElementById('orion-btn');if(b)b.click();return false;">Try Orion live →</a>
+        <a href="#about" class="btn btn-line">Meet Orion ↓</a>
+        <a href="#capabilities" class="btn btn-line">See what it does</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="about">
+    <div class="section-head">
+      <div class="k">01 / ABOUT ORION</div>
+      <h2>The reasoning engine behind Fornix</h2>
+      <p>Orion sits on top of backtests, market data, and research notes, and turns raw numbers into something you can actually use.</p>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>Most trading tools show you <strong>what</strong> happened. Orion is built to explain <strong>why</strong> — tracing a strategy's drawdown back to a regime shift, or a Sharpe ratio drop back to a correlation breakdown, in the same language a human analyst would use.</p>
+        <p>It was built on the same discipline Fornix applies to every report: source the data honestly, validate before concluding, and never dress up noise as signal. Orion follows that same standard when it reasons — it flags uncertainty instead of hiding it.</p>
+        <p>Orion isn't a black-box signal generator. It's a research partner — one that reads a backtest the way you would, just faster, and shows its work.</p>
+      </div>
+      <div>
+        <div class="stat-card">
+          <div class="num">24/7</div>
+          <div class="lbl">Always reading — markets don't close, neither does Orion's attention</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">0</div>
+          <div class="lbl">Black boxes — every conclusion traces back to a visible data point</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">1</div>
+          <div class="lbl">Standard — the same research discipline across every report Orion touches</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="capabilities">
+    <div class="section-head">
+      <div class="k">02 / CAPABILITIES</div>
+      <h2>What Orion does</h2>
+      <p>Four core jobs, each one feeding the next — from raw numbers to a conclusion you can defend.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <div class="k">READ</div>
+        <h3>Strategy & backtest analysis</h3>
+        <p>Parses equity curves, drawdowns, and trade logs to surface what's actually driving a strategy's performance.</p>
+      </div>
+      <div class="card">
+        <div class="k">EXPLAIN</div>
+        <h3>Plain-language reasoning</h3>
+        <p>Turns a Sharpe ratio or a volatility spike into a sentence a trader — not just a quant — can act on.</p>
+      </div>
+      <div class="card">
+        <div class="k">FLAG</div>
+        <h3>Risk & anomaly detection</h3>
+        <p>Catches regime shifts, overfitting signs, and data quality issues before they quietly wreck a conclusion.</p>
+      </div>
+      <div class="card">
+        <div class="k">DRAFT</div>
+        <h3>Report generation</h3>
+        <p>Assembles findings into the same structured format Fornix uses for client-facing backtest reports.</p>
+      </div>
+      <div class="card">
+        <div class="k">RESEARCH</div>
+        <h3>Market & data research</h3>
+        <p>Cross-references macro indicators, correlations, and historical analogues to contextualize a result.</p>
+      </div>
+      <div class="card">
+        <div class="k">LEARN</div>
+        <h3>Iterative refinement</h3>
+        <p>Each report sharpens the next — Orion's reasoning gets more precise as the Fornix data library grows.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="how">
+    <div class="section-head">
+      <div class="k">03 / PROCESS</div>
+      <h2>How it works</h2>
+      <p>Orion runs in four passes before anything reaches a report.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-row">
+        <div class="n">01</div>
+        <div><h4>Ingest</h4><p>Raw strategy data, price history, or a submitted idea is loaded and validated — missing values, splits, and outliers get flagged first.</p></div>
+      </div>
+      <div class="flow-row">
+        <div class="n">02</div>
+        <div><h4>Model</h4><p>Orion runs the quantitative pass — metrics, regressions, Monte Carlo scenarios — the same toolkit a human analyst would reach for.</p></div>
+      </div>
+      <div class="flow-row">
+        <div class="n">03</div>
+        <div><h4>Reason</h4><p>Findings are checked against each other for consistency before Orion commits to a conclusion — contradictions get surfaced, not buried.</p></div>
+      </div>
+      <div class="flow-row">
+        <div class="n">04</div>
+        <div><h4>Report</h4><p>Everything is written up in Fornix's standard format, with an honest note on what the data can and can't say.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta wrap">
+    <h2>Curious what Orion finds in your data?</h2>
+    <p>Fornix uses Orion to build every backtest report and custom algo analysis.</p>
+    <a href="index.html#creator" class="btn btn-solid">Talk to Fornix</a>
+  </section>
+</main>
+
+<footer>
+  <div>FORNIX / ORION</div>
+  <div><a href="index.html">Back to Fornix</a></div>
+</footer>
+
+<a class="back-btn" href="index.html" aria-label="Go back" onclick="try{if(document.referrer&&new URL(document.referrer).host===location.host&&history.length>1){history.back();return false;}}catch(e){}">← Back</a>
+
+<script>
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('in'); });
+    }, {threshold:.15});
+    els.forEach(function(el){ obs.observe(el); });
+  })();
+
+  (function(){
+    var canvas = document.getElementById('net');
+    var ctx = canvas.getContext('2d');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W, H, nodes = [];
+    var NODE_COUNT = window.innerWidth < 700 ? 24 : 50;
+    var LINK_DIST = 140;
+
+    function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function Node(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.15;
+      this.vy = (Math.random() - 0.5) * 0.15;
+    }
+    for (var i = 0; i < NODE_COUNT; i++) nodes.push(new Node());
+
+    function step(){
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < nodes.length; i++){
+        var n = nodes[i];
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > W) n.vx *= -1;
+        if (n.y < 0 || n.y > H) n.vy *= -1;
+      }
+      for (var i = 0; i < nodes.length; i++){
+        for (var j = i + 1; j < nodes.length; j++){
+          var a = nodes[i], b = nodes[j];
+          var dx = a.x - b.x, dy = a.y - b.y;
+          var dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < LINK_DIST){
+            var op = (1 - dist / LINK_DIST) * 0.3;
+            ctx.strokeStyle = 'rgba(255,215,0,' + op + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      for (var i = 0; i < nodes.length; i++){
+        var n = nodes[i];
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245,245,240,0.45)';
+        ctx.fill();
+      }
+      if (!reduceMotion) requestAnimationFrame(step);
+    }
+    step();
+  })();
+</script>
+<script src="https://orion-vzr6.onrender.com/orion.js" data-api="https://orion-vzr6.onrender.com/chat" defer></script>
+</body>
+</html>
