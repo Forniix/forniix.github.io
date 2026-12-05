@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ORION — Fornix AI</title>
+<title>THEODORE — Fornix AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -103,7 +103,7 @@
 
   h1.orion-mark{
     font-family:'Inter', sans-serif; font-weight:700;
-    font-size:clamp(70px, 14vw, 180px); line-height:.92; letter-spacing:-.02em;
+    font-size:clamp(38px, 10.5vw, 150px); line-height:.92; letter-spacing:-.02em;
     color:var(--paper);
     text-shadow:0 0 60px rgba(255,215,0,.14);
   }
@@ -175,6 +175,25 @@
   }
   .back-btn:hover{ border-color:var(--gold); color:var(--gold); box-shadow:0 0 24px rgba(255,215,0,.2); transform:translateX(-2px); }
   @media (max-width:640px){ .back-btn{ right:14px; bottom:14px; padding:10px 14px; } }
+  /* Theodore hero banner: image doubles as the wordmark; edges fade into the page */
+  .hero{ overflow-x:clip; }
+  .hero .wrap{ width:100%; max-width:none; padding-left:0; padding-right:0; }
+  .hero .wrap > :not(h1){ box-sizing:border-box; padding-left:22px; padding-right:22px; }
+  .hero .wrap > .hero-sub{ max-width:644px; }
+  h1.orion-mark{ margin:0; line-height:0; width:100%; max-width:1500px; font-size:0; text-shadow:none; }
+  @media (max-width:640px){ h1.orion-mark img{ width:118%; max-width:none; margin-left:-9%; } }
+  @media (max-width:640px){ .nav-mark .sub{ display:none; } .nav-links a{ white-space:nowrap; } }
+  @media (max-width:420px){ .nav-links a[href="#how"]{ display:none; } }
+  h1.orion-mark img{
+    display:block; width:100%; height:auto;
+    /* fade all four edges into the page; the wordmark (12%-89% across) stays fully visible */
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 58%, transparent 100%);
+    -webkit-mask-composite:source-in;
+            mask-image:linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 58%, transparent 100%);
+            mask-composite:intersect;
+  }
+  .hero-eyebrow{ margin-bottom:0; }
+  .hero-sub{ margin-top:-2.5vw; position:relative; }
 </style>
 </head>
 <body>
@@ -183,7 +202,7 @@
 <div class="bg-grid"></div>
 
 <nav>
-  <a class="nav-mark" href="index.html"><span class="dot"></span>FORNIX <span class="sub">/ Orion</span></a>
+  <a class="nav-mark" href="index.html"><span class="dot"></span>FORNIX <span class="sub">/ Theodore</span></a>
   <div class="nav-links">
     <a href="#about">About</a>
     <a href="#capabilities">Capabilities</a>
@@ -196,13 +215,13 @@
   <section class="hero">
     <div class="wrap">
       <div class="hero-eyebrow reveal"><strong>FORNIX</strong> presents an AI research engine</div>
-      <h1 class="orion-mark reveal reveal-delay-1">ORION</h1>
+      <h1 class="orion-mark reveal reveal-delay-1"><img src="theodore-banner.jpg" srcset="theodore-banner-900.jpg 900w, theodore-banner.jpg 2172w" sizes="(max-width:900px) 100vw, 1500px" width="2172" height="724" alt="THEODORE" fetchpriority="high"></h1>
       <p class="hero-sub reveal reveal-delay-2">
-        Orion is Fornix's AI layer — it reads markets, strategies, and data the way a quant desk would, then explains what it finds in plain language. <strong>Built to think alongside you, not instead of you.</strong>
+        Theodore is Fornix's AI layer — it reads markets, strategies, and data the way a quant desk would, then explains what it finds in plain language. <strong>Built to think alongside you, not instead of you.</strong>
       </p>
       <div class="hero-ctas reveal reveal-delay-3">
-        <a href="#" class="btn btn-solid" onclick="var b=document.getElementById('orion-btn');if(b)b.click();return false;">Try Orion live →</a>
-        <a href="#about" class="btn btn-line">Meet Orion ↓</a>
+        <a href="#" class="btn btn-solid" onclick="var b=document.getElementById('orion-btn');if(b)b.click();return false;">Try Theodore live →</a>
+        <a href="#about" class="btn btn-line">Meet Theodore ↓</a>
         <a href="#capabilities" class="btn btn-line">See what it does</a>
       </div>
     </div>
@@ -210,20 +229,20 @@
 
   <section class="block wrap" id="about">
     <div class="section-head">
-      <div class="k">01 / ABOUT ORION</div>
+      <div class="k">01 / ABOUT THEODORE</div>
       <h2>The reasoning engine behind Fornix</h2>
-      <p>Orion sits on top of backtests, market data, and research notes, and turns raw numbers into something you can actually use.</p>
+      <p>Theodore sits on top of backtests, market data, and research notes, and turns raw numbers into something you can actually use.</p>
     </div>
     <div class="about-grid">
       <div>
-        <p>Most trading tools show you <strong>what</strong> happened. Orion is built to explain <strong>why</strong> — tracing a strategy's drawdown back to a regime shift, or a Sharpe ratio drop back to a correlation breakdown, in the same language a human analyst would use.</p>
-        <p>It was built on the same discipline Fornix applies to every report: source the data honestly, validate before concluding, and never dress up noise as signal. Orion follows that same standard when it reasons — it flags uncertainty instead of hiding it.</p>
-        <p>Orion isn't a black-box signal generator. It's a research partner — one that reads a backtest the way you would, just faster, and shows its work.</p>
+        <p>Most trading tools show you <strong>what</strong> happened. Theodore is built to explain <strong>why</strong> — tracing a strategy's drawdown back to a regime shift, or a Sharpe ratio drop back to a correlation breakdown, in the same language a human analyst would use.</p>
+        <p>It was built on the same discipline Fornix applies to every report: source the data honestly, validate before concluding, and never dress up noise as signal. Theodore follows that same standard when it reasons — it flags uncertainty instead of hiding it.</p>
+        <p>Theodore isn't a black-box signal generator. It's a research partner — one that reads a backtest the way you would, just faster, and shows its work.</p>
       </div>
       <div>
         <div class="stat-card">
           <div class="num">24/7</div>
-          <div class="lbl">Always reading — markets don't close, neither does Orion's attention</div>
+          <div class="lbl">Always reading — markets don't close, neither does Theodore's attention</div>
         </div>
         <div class="stat-card">
           <div class="num">0</div>
@@ -231,7 +250,7 @@
         </div>
         <div class="stat-card">
           <div class="num">1</div>
-          <div class="lbl">Standard — the same research discipline across every report Orion touches</div>
+          <div class="lbl">Standard — the same research discipline across every report Theodore touches</div>
         </div>
       </div>
     </div>
@@ -240,7 +259,7 @@
   <section class="block wrap" id="capabilities">
     <div class="section-head">
       <div class="k">02 / CAPABILITIES</div>
-      <h2>What Orion does</h2>
+      <h2>What Theodore does</h2>
       <p>Four core jobs, each one feeding the next — from raw numbers to a conclusion you can defend.</p>
     </div>
     <div class="grid3">
@@ -272,7 +291,7 @@
       <div class="card">
         <div class="k">LEARN</div>
         <h3>Iterative refinement</h3>
-        <p>Each report sharpens the next — Orion's reasoning gets more precise as the Fornix data library grows.</p>
+        <p>Each report sharpens the next — Theodore's reasoning gets more precise as the Fornix data library grows.</p>
       </div>
     </div>
   </section>
@@ -281,7 +300,7 @@
     <div class="section-head">
       <div class="k">03 / PROCESS</div>
       <h2>How it works</h2>
-      <p>Orion runs in four passes before anything reaches a report.</p>
+      <p>Theodore runs in four passes before anything reaches a report.</p>
     </div>
     <div class="flow">
       <div class="flow-row">
@@ -290,11 +309,11 @@
       </div>
       <div class="flow-row">
         <div class="n">02</div>
-        <div><h4>Model</h4><p>Orion runs the quantitative pass — metrics, regressions, Monte Carlo scenarios — the same toolkit a human analyst would reach for.</p></div>
+        <div><h4>Model</h4><p>Theodore runs the quantitative pass — metrics, regressions, Monte Carlo scenarios — the same toolkit a human analyst would reach for.</p></div>
       </div>
       <div class="flow-row">
         <div class="n">03</div>
-        <div><h4>Reason</h4><p>Findings are checked against each other for consistency before Orion commits to a conclusion — contradictions get surfaced, not buried.</p></div>
+        <div><h4>Reason</h4><p>Findings are checked against each other for consistency before Theodore commits to a conclusion — contradictions get surfaced, not buried.</p></div>
       </div>
       <div class="flow-row">
         <div class="n">04</div>
@@ -304,14 +323,14 @@
   </section>
 
   <section class="cta wrap">
-    <h2>Curious what Orion finds in your data?</h2>
-    <p>Fornix uses Orion to build every backtest report and custom algo analysis.</p>
+    <h2>Curious what Theodore finds in your data?</h2>
+    <p>Fornix uses Theodore to build every backtest report and custom algo analysis.</p>
     <a href="index.html#creator" class="btn btn-solid">Talk to Fornix</a>
   </section>
 </main>
 
 <footer>
-  <div>FORNIX / ORION</div>
+  <div>FORNIX / THEODORE</div>
   <div><a href="index.html">Back to Fornix</a></div>
 </footer>
 
